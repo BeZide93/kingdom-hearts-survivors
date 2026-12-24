@@ -1,3 +1,6 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "../src/run.hpp"
 #include <cassert>
 #include <iostream>

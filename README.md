@@ -36,3 +36,5 @@ Keys are observed and can also activate game actions. The native INFORMATION bar
 ## Development
 
 MSVC x64 and CMake 3.20+. [Workflow](.github/workflows/build.yml) contains build and packaging commands. Portable simulation via `g++ -std=c++20 tests/test.cpp -o test && ./test`. [Roadmap and evidence](ROADMAP.md).
+
+The [separate KingdomAPI host build](https://github.com/BeZide93/kh2-magic-plus/actions/workflows/host.yml) is shared with Magic Plus. Use a single host DLL. Test the host alone first. Upstream patches menus, file handling and save checks even when this plugin is in diagnostic mode.

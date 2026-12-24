@@ -35,3 +35,8 @@ Status for 0.1.0. Checked boxes indicate code or simulation, separate from gamep
 - OpenKH [worlds](https://openkh.dev/kh2/) and [object IDs](https://openkh.dev/kh2/dictionary/obj.html)
 - PC research [actor and sheet layout](https://github.com/TCM-Murray/Kingdom-Hearts-II-Coop-Multiplayer/blob/0bac33afbd8cc2c9d76750a102a52ab0cf9847fb/src/dll/game.hpp), [spawn prerequisites](https://github.com/TCM-Murray/Kingdom-Hearts-II-Coop-Multiplayer/blob/0bac33afbd8cc2c9d76750a102a52ab0cf9847fb/src/dll/spawn_sync.cpp), [VM conventions](https://github.com/TCM-Murray/Kingdom-Hearts-II-Coop-Multiplayer/blob/0bac33afbd8cc2c9d76750a102a52ab0cf9847fb/src/dll/world_census.cpp)
 - These Steam-relative addresses and ABI assumptions require in-game confirmation. No PS2 address is used. No change to the executable on disk or the game's capacity limits.
+
+## Verification history
+
+- [x] 2026-12-24 · [Windows x64 build, mechanics and DLL load test](https://github.com/BeZide93/kingdom-hearts-survivors/actions/runs/51592207051). No game was launched by these tests.
+- [x] Added a Windows memory fixture for actor handles, field and menu gates, elite HP, one KO per actor and rejection of a recycled handle. See [CI](https://github.com/BeZide93/kingdom-hearts-survivors/actions/workflows/build.yml) for the latest results.

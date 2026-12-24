@@ -111,7 +111,7 @@ void play(const Scene& s,Controls c,int dt){
         if(!supported||!current(e)) return false;
         int before=read<int>(e.sheet);
         if(!hit(s,e,id)) return false;
-        if(sheetValid(e.sheet)&&read<Ptr>(e.ptr+0x5C0)==e.sheet){
+        if(accessible(e.ptr,0xA98)&&sheetValid(e.sheet)&&read<Ptr>(e.ptr+0x5C0)==e.sheet){
             int after=read<int>(e.sheet);
             int loss=before-std::clamp(after,0,before);
             run.damage[slot]=std::min(1000000000,run.damage[slot]+loss);

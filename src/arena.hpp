@@ -95,13 +95,14 @@ struct Arena {
             m.age+=dt;
             const auto* a=s.find(m.handle);
             if(m.sheet&&!m.credited&&decode(m.handle)==m.p&&accessible(m.p,0xA98)&&
+                read<u32>(m.p+4)==m.handle&&(!a||m.same(*a))&&
                 read<Ptr>(m.p+0x5C0)==m.sheet&&sheetValid(m.sheet)&&read<int>(m.sheet)<=0){
                 log("confirmed KO handle=%x elite=%d",m.handle,m.boss);
                 m.credited=true;r.credit(m.boss);
             }
             if(!a||!m.same(*a)){
                 m.missing+=dt;
-                if((m.sheet&&m.missing>1000)||m.age>5000&&!m.sheet){
+                if((m.sheet&&m.missing>1000)||(m.age>5000&&!m.sheet)){
                     if(!m.sheet){log("unconfirmed spawn %x",m.handle);error=true;}
                     m={};
                 }
