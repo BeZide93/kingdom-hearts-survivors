@@ -1,40 +1,31 @@
 # Kingdom Hearts Survivors
 
-Experimental KingdomAPI v2 plugin for KH2FM on Windows x64, Steam profile only. Start in an existing Great Maw room. Dynamic enemy creation, native damage and cleanup are unverified in-game. Use a disposable save and a quiet, open area. Normal game rewards, deaths and story behavior remain possible. Do not save afterwards.
+KingdomAPI v2 migration preview for KH2FM on Windows x64. The first step checks field state, enemy table lookups and a room-bound timer. It cannot create enemies, award XP or run automatic attacks yet. Existing Survivors.sav files are left untouched.
 
-## Diagnostic and single-enemy test
+## First test
 
-1. Install [KingdomAPI](https://github.com/TopazTK/KingdomAPI) in the mod root's `dll` folder via OpenKH. This repo does not redistribute the host, game assets or a save. Test this plugin alone first.
-2. Extract [the Windows CI artifact](../../actions) into the same mod root. Keep `dll/kingdomapi/Survivors.dll` and `Survivors.ini` together. Back up the INI before updating.
-3. Keep `EnableGameplay=0` for the first boot. In The Great Maw, press F8. Check `dll/kingdomapi/Survivors.log` for arena profile 1, state 3, room 0204 or 1104, mission 0, positive capacity and at least 21 free sheets. No log usually means the host did not load the DLL or the folder is unwritable. Do not proceed on a mismatch.
-4. Set `EnableGameplay=1`, `Minutes=1` and `MaxEnemies=1`, restart, and return after the story battle. Clear the area first. Stand on level ground with space around you. F8 opens the lobby. Press R to request **one** enemy. Fight manually. The probe stops after a confirmed KO or 30 seconds. Verify movement, AI, HP, KO and disappearance. Check for an unconfirmed spawn, file timeout or callback fault.
-5. Repeat the probe, then start a short run with F8 and Enter. Inspect free sheets and budget after the run and after a room change. Increase to 4, then 8 only after stable results. The intended full run is 20 minutes. The plugin cannot skip a failed profile check through configuration.
-6. Disable by setting `EnableGameplay=0` and restarting or removing this DLL. Keep `Survivors.sav` for meta progress. It is separate from the game's save. The same Windows DLL is intended for Proton, including ARM translation, but is untested there.
+1. Use the original [KingdomAPI](https://github.com/TopazTK/KingdomAPI/tree/2215153e9cc47ec079c0bba9efc508abb26da9bb) in the active OpenKH mod root at `dll/KingdomAPI.dll`. Close KH2 and back up your old plugin, INI and profile outside the plugin directory.
+2. Extract the Survivors-KAPI-preview-x64 artifact into that root. Keep exactly one copy of `dll/kingdomapi/Survivors.dll` beside `Survivors.ini`. Leave `Preview=0` for the first run. Old EnableGameplay and MaxEnemies keys are ignored.
+3. Enter a field with Sora on a test save. Hold R3 and tap D-pad Up once. Inspect `dll/kingdomapi/Survivors.log` for the latest session, eight symbol results, `mode=diagnostic`, world and room and entries for 301, 302, 303 and 120. An entry of 1 only confirms a non-null lookup. It says nothing about loaded models, available memory or spawn safety.
+4. Test room changes and opening a menu. Check the log for blocked state and room changes. If a symbol is missing, a fault appears or field state looks wrong, stop here and keep the log. If no log appears, check the active mod path, permissions and plugin loading.
+5. For a short test set `Preview=1` and `Minutes=1` under `[Mod]` and restart. The timer accepts 1–20 minutes and defaults to 20. Visit The Great Maw and check the candidate gate (world 4, room 2 or 17, decimal) against your log.
+6. Hold R3 and tap Up to open the lobby, then Down to start. Tap Down again while holding R3 for remaining time and the next planned object. Up with R3 cancels. Menu and event gates suspend the timer. Leaving the field or changing room or player resets the preview. Check that the timer finishes with no rewards or save changes.
 
-## Controls
+The timer caps elapsed time at 100 ms per callback to limit jumps after stalls. The preview uses the game's pad state and Western message encoding. It does not consume input, so normal game actions can also fire. There are no F-key or XInput shortcuts. Set Preview back to 0 and restart for diagnostics, or remove the plugin DLL to unload it on next launch.
 
-| Action | Keyboard | XInput controller 1 |
-|---|---|---|
-| Lobby / stop current run | F8 | Hold R3 and tap Up |
-| Cycle gear / change upgrade | Left or Right | Hold R3 and tap Left or Right |
-| Start / select / choose Endless | Enter | Hold R3 and tap Down |
-| Spawn probe in lobby / reroll in run | R | Hold R3 and tap X |
-| Banish highlighted perk | B | Hold R3 and tap Y |
-| Show stats | F7 | Hold R3 and tap A |
-| Cancel | Esc | Hold R3 and tap B |
+## Runtime and tests
 
-Keys are observed and can also activate game actions. The native INFORMATION bar shows one option at a time. Three candidates are drawn when available. Choose within eight seconds or the highlighted upgrade is taken automatically. Enemies can keep moving while the mod's clock is paused.
+The plugin links symbols through the [KingdomAPI non-rerouting interface](https://codeberg.org/TopazTK/KingdomAPI/wiki/Getting-Started) during initialization. There is no Steam address fallback. Missing core imports leave the callback inactive. A missing information window only disables the preview. Initialization keeps the module loaded because the pinned host can retain callbacks after unloading a rejected binary.
 
-## Rules
+Use MSVC x64 and CMake 3.20+ with C++20. Run these commands from the repository root.
 
-- Spawn from a ring centered on the starting position. Stay near it. New spawns require loaded files, available room capacity and a reserve of 20 stat sheets. The configured cap is 1–24, default 8. The game can refuse any request.
-- Start with Chain Lightning. Earn XP for confirmed kills of tracked enemies. Choose among six automatic skills, Reach, Haste and Insight. Rarity increases a perk by one, two or three ranks up to eight. Three rerolls and two banishes per run.
-- Elite requests at five-minute intervals use a stronger Large Body. The current version ends at the timer rather than requiring a final boss. Choose Endless during the ten-second victory window. Endless adds 10 percentage points of base HP per minute up to the configured code limit.
-- Results and immediate HP deltas go to the log. Victory or death banks progress. Aborting does not. One and three elite kills in one run unlock Clock and Star. Crystal boosts range, Clock boosts haste and Star boosts XP. Meta rank increases every 100 banked points, up to 30. Gear selection is saved on a rewarded result.
-- Owned enemies are requested to leave on a normal stop or victory. Forced transitions discard tracking without calling stale actors. If a probe fails, leave the room and restart before testing again.
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Release
+ctest --test-dir build -C Release --verbose
+cmake --install build --config Release --prefix out
+```
 
-## Development
+Only install from `out/`. The build directory contains a test double named KingdomAPI.dll that must never go into the game. CI builds the pinned upstream separately and checks its export table without executing its initialization code. For that check locally, add `-DKAPI_REFERENCE=C:/path/to/KingdomAPI.dll` while configuring. Other compilers build the portable mechanics tests only.
 
-MSVC x64 and CMake 3.20+. [Workflow](.github/workflows/build.yml) contains build and packaging commands. Portable simulation via `g++ -std=c++20 tests/test.cpp -o test && ./test`. [Roadmap and evidence](ROADMAP.md).
-
-The [separate KingdomAPI host build](https://github.com/BeZide93/kh2-magic-plus/actions/workflows/host.yml) is shared with Magic Plus. Use a single host DLL. Test the host alone first. Upstream patches menus, file handling and save checks even when this plugin is in diagnostic mode.
+See [ROADMAP.md](ROADMAP.md) for what still needs testing inside KH2, including Proton.
